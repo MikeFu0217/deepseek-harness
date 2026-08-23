@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-16-restore-interactive-terminal-tui-as-dsh-default.md
+2026-08-16-restore-interactive-terminal-tui-as-dsh-default.md: f2218a8d18c05d4a80ff9acbcdacdded3a967cd8
+2026-08-16-restore-interactive-terminal-tui-as-dsh-default.zh.md: dd5d40d3530515a3c68795d988ec553d1e1899e0

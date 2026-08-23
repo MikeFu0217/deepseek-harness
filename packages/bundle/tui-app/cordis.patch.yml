@@ -1,0 +1,88 @@
+# The dsh-tui-app bundle patch: the interactive terminal surface over the
+# dsh-base layer. Applied after dsh-base's insert; rows here override base rows
+# by id, with the profile's own cordis.patch.yml and any --patch overlays still
+# to come.
+#
+# A patch replaces the targeted row's whole `config`, so each row below
+# restates every key it owns.
+#
+# The tui-startup plugin injects `cmdlineArgs` and provides `tuiStartup` as an
+# ordinary Cordis service; rows configured from flags inject that service, so
+# Loader resolves their expressions only after it exists.
+
+# ── surface-specific values the base deliberately omits ─────────────────────
+
+# `main` is the agent the TUI drives, anchored to the invoking directory.
+- id: agent-loop
+  config:
+    agents:
+      - id: main
+        provider: deepseek-official
+        model: deepseek-v4-pro
+        cwd: !!js process.cwd()
+
+# Keep the persona to identity and behavior; tool plugins own tool guidance.
+- id: system-prompt
+  config:
+    persona: >-
+      You are a coding agent powered by the {{model}} model. Your working directory is {{cwd}}.
+
+# The shipped TUI presents the native tool registry.
+- id: tools
+  config:
+    mode: native
+
+# The derived query index behind `/resume` and `@session` completion. The
+# base row defers SQLite opens; the TUI reads it at first resume scan.
+- id: session-query-sqlite
+  config:
+    path: ':memory:'
+    openAt: first-search
+
+# ── TUI-only rows ───────────────────────────────────────────────────────────
+
+- insert:
+    # The storage-domain service `session-projection-cache` depends on. The
+    # shared storage root is the same one the web surface uses, so projection
+    # checkpoints written by either surface serve both.
+    - id: storage
+      name: '@deepseek-ai/dsh-storage'
+
+    - id: storage-json
+      name: '@deepseek-ai/dsh-storage-json'
+      config:
+        root: !!js dshHomePath('storages')
+
+    - id: storage-domain
+      name: '@deepseek-ai/dsh-storage-domain'
+      config:
+        backend: json
+
+    # Durable session-title checkpoints shared with the web surface: the same
+    # storage root the base's session-projection row uses, so titles written by
+    # either surface serve both.
+    - id: session-projection-cache
+      name: '@deepseek-ai/dsh-session-projection-cache'
+      config:
+        writeEveryEvents: 200
+        writeIntervalMs: 5000
+
+    # The keyboard-backed provider behind ask_user_question and the plan-mode
+    # review, and the front door it renders inside.
+    - id: tui-prompt
+      name: '@deepseek-ai/dsh-tui/prompt'
+
+    # The TUI renders exactly the agent the agent-loop row bound.
+    - id: tui-startup
+      name: '@deepseek-ai/dsh-tui-app/startup'
+
+    - id: tui
+      name: '@deepseek-ai/dsh-tui'
+      inject: [tuiStartup]
+      config:
+        sessionId: !!js ctx.tuiStartup.resumeSessionId ?? 'main'
+        showReasoning: true
+        maxToolOutputLines: 6
+
+    - id: tool-ask-user
+      name: '@deepseek-ai/dsh-tool-ask-user'

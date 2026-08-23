@@ -310,19 +310,25 @@ function startStartupProfile(fixture: StartupFixture, args: readonly string[]) {
 }
 
 describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', () => {
-  it('requires --profile and rejects removed commands', async () => {
-    const bare = await runBuiltBin()
-    expect(bare.code).toBe(1)
-    expect(bare.stdout).toBe('')
-    expect(bare.stderr).toContain('--profile <name> is required')
-    const help = await runBuiltBin(['--help'])
-    expect(help.code).toBe(0)
-    expect(help.stdout).toContain('dsh --profile web')
-    expect(help.stdout).toContain('dsh plugin --profile')
-    expect(help.stdout).not.toMatch(/^\s+(?:tui|meta|upgrade)\b/mu)
-    for (const removed of [['tui'], ['--config', 'x.yml'], ['-p', 'task'], ['run', 'task']]) {
-      const result = await runBuiltBin(removed)
-      expect(result.code).toBe(1)
+  it('defaults to the tui profile and rejects removed commands', async () => {
+    // A bare `dsh` boots the interactive TUI; with stdin closed it stops at
+    // the TTY guard rather than reporting a missing profile.
+    const home = mkdtempSync(join(tmpdir(), 'dsh-built-tui-'))
+    try {
+      const bare = await runBuiltBin([], { DSH_HOME: home })
+      expect(bare.code).not.toBe(0)
+      expect(bare.stderr).toContain('ui-tui: both stdin and stdout must be TTYs')
+      const help = await runBuiltBin(['--help'], { DSH_HOME: home })
+      expect(help.code).toBe(0)
+      expect(help.stdout).toContain('dsh web')
+      expect(help.stdout).toContain('dsh plugin --profile')
+      expect(help.stdout).not.toMatch(/^\s+(?:meta|upgrade)\b/mu)
+      for (const removed of [['--config', 'x.yml'], ['-p', 'task'], ['run', 'task']]) {
+        const result = await runBuiltBin(removed, { DSH_HOME: home })
+        expect(result.code).toBe(1)
+      }
+    } finally {
+      rmSync(home, { recursive: true, force: true })
     }
   }, 30_000)
 

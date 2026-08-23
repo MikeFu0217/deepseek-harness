@@ -63,12 +63,13 @@ const collect = (value: string, previous: string[] = []): string[] => [...previo
 /** The launcher's own help text; each app prints its own. */
 const HELP_EXAMPLES = `
 Examples:
-  dsh --profile web                          boot the web profile (same as: dsh web)
-  dsh --profile headless "run the tests"     answer one task, print the result, and exit
-  dsh --profile tui --patch ./extra.yml      boot a custom profile with one extra overlay
-  dsh --profile tui --resume <session>       arguments after the launcher flags reach the app
-  dsh --profile web --help                   the web app's own flags and help
-  dsh plugin --profile tui add <package>     install a plugin into the tui profile
+  dsh                                       start the interactive terminal chat (default)
+  dsh --resume <session>                    resume a session in the terminal chat
+  dsh web                                   boot the web profile (same as: dsh --profile web)
+  dsh --profile headless "run the tests"    answer one task, print the result, and exit
+  dsh --profile tui --patch ./extra.yml     boot a custom profile with one extra overlay
+  dsh --profile web --help                  the web app's own flags and help
+  dsh plugin --profile tui add <package>    install a plugin into the tui profile
 `
 
 /**
@@ -137,7 +138,11 @@ export function parseDshArgs(argv: readonly string[], version: string): DshInvoc
       // `dsh -h` (no profile to hand it to) must print.
       if (options.profile === undefined) {
         if (args.some(argument => argument === '-h' || argument === '--help')) program.help()
-        program.error('error: --profile <name> is required')
+        // The bare `dsh` command boots the interactive TUI; `dsh web` and
+        // `dsh --profile <name>` select other surfaces.
+        const profile = 'tui'
+        resolved = resolveBoot(program, profile, options, args)
+        return
       }
       const profile = options.profile
       if (profile === '') program.error('error: --profile needs a name')

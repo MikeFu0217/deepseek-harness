@@ -416,6 +416,28 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'The registry owns exact-Agent session identity and cleanup; backends own terminal mechanics, while tool-terminal exposes the owner-scoped model tools.',
   },
   {
+    key: 'tui',
+    pkg: 'tui',
+    title: 'Interactive terminal front door',
+    mode: 'core',
+    consumers: ['tui-app'],
+    note: 'The pi-tui chat surface renders the session transcript, drives one configured agent, and hosts plugin-owned modal overlays; the tui-app bundle composes it over dsh-base as the default dsh mode.',
+  },
+  {
+    key: 'tuiPrompt',
+    pkg: 'tui',
+    title: 'Terminal prompt-value registry',
+    mode: 'core',
+    note: 'Mutable prompt fragments consumed by the TUI template renderer; values may carry ANSI styling and are trusted presentation.',
+  },
+  {
+    key: 'tuiResumeHost',
+    pkg: 'tui',
+    title: 'Terminal resume handoff host',
+    mode: 'core',
+    note: 'The launcher-provided process replacement for /resume: disposes the current app and re-executes for the selected session in its own workspace.',
+  },
+  {
     key: 'sandbox',
     pkg: 'sandbox',
     title: 'Process-sandbox seam',

@@ -523,6 +523,15 @@
         "src/**/*.ts"
       ]
     },
+    "packages/examples/repl-demo": {
+      "entry": [
+        "tests/**/*.spec.ts"
+      ],
+      "project": [
+        "src/**/*.ts",
+        "tests/**/*.ts"
+      ]
+    },
     "packages/subagent/subagent-spawn-in-process": {
       "entry": [
         "tests/**/*.spec.ts",
@@ -663,6 +672,33 @@
     "packages/bundle/web-app": {
       "ignoreDependencies": [
         "@deepseek-ai/.+"
+      ]
+    },
+    "packages/bundle/tui-app": {
+      "entry": [
+        "tests/**/*.spec.ts"
+      ],
+      "ignoreDependencies": [
+        "@deepseek-ai/dsh-tui",
+        "@deepseek-ai/dsh-session-query-sqlite",
+        "@deepseek-ai/dsh-session-projection-cache",
+        "@deepseek-ai/dsh-storage",
+        "@deepseek-ai/dsh-storage-domain",
+        "@deepseek-ai/dsh-storage-json",
+        "@deepseek-ai/dsh-tool-ask-user"
+      ],
+      "project": [
+        "src/**/*.ts",
+        "tests/**/*.ts"
+      ]
+    },
+    "packages/ui/tui": {
+      "entry": [
+        "tests/**/*.spec.ts"
+      ],
+      "project": [
+        "src/**/*.ts",
+        "tests/**/*.ts"
       ]
     }
   }

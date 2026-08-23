@@ -1974,6 +1974,22 @@
       "doc": "docs/subsystems/feedback.md",
       "symbol": "MessageFeedbackDeleteResult",
       "source": "packages/feedback/message-feedback/src/types.ts"
+    },
+    {
+      "doc": "docs/subsystems/terminal-ui.md",
+      "symbol": "TuiExtensionService",
+      "source": "packages/ui/tui/src/index.ts",
+      "projection": "public-api"
+    },
+    {
+      "doc": "docs/subsystems/terminal-ui.md",
+      "symbol": "TuiPromptTemplateToken",
+      "source": "packages/ui/tui/src/prompt.ts"
+    },
+    {
+      "doc": "docs/subsystems/terminal-ui.md",
+      "symbol": "TuiResumeHost",
+      "source": "packages/ui/tui/src/runtime.ts"
     }
   ]
 }
